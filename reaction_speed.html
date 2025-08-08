@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Reaction Speed Test</title>
+<style>
+  body{display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#0b1220;color:#e6f7ff;font-family:sans-serif}
+  #box{width:320px;height:220px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;font-size:20px}
+  .ready{background:#1f2937} .go{background:#10b981} .wait{background:#ef4444}
+  #stats{margin-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<div style="text-align:center">
+  <div id="box" class="ready">Click to start</div>
+  <div id="stats">
+    <div>Last: <span id="last">—</span> ms</div>
+    <div>Best: <span id="best">—</span> ms</div>
+    <button id="reset">Reset</button>
+  </div>
+</div>
+<script>
+let box = document.getElementById('box'), lastEl = document.getElementById('last'), bestEl = document.getElementById('best');
+let started=false, startTime=0, timer=null, best=null;
+box.addEventListener('click', ()=>{
+  if(!started){
+    box.className='wait'; box.textContent='Wait for green...';
+    const delay = 800 + Math.random()*2200;
+    timer = setTimeout(()=>{ started=true; box.className='go'; box.textContent='CLICK!'; startTime = performance.now(); }, delay);
+    started = 'arming';
+  } else if(started === 'arming'){
+    // clicked too early
+    clearTimeout(timer);
+    started=false; box.className='ready'; box.textContent='Too soon! Click to start'; lastEl.textContent='—';
+  } else {
+    // actual click
+    const t = Math.round(performance.now()-startTime);
+    lastEl.textContent = t;
+    if(best===null||t<best){best=t; bestEl.textContent=best;}
+    started=false; box.className='ready'; box.textContent='Click to start';
+  }
+});
+document.getElementById('reset').addEventListener('click', ()=>{best=null; bestEl.textContent='—'; lastEl.textContent='—';});
+</script>
+</body>
+</html>
